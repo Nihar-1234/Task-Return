@@ -1,17 +1,34 @@
-import { Eye, Play, ShieldCheck } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Clock3, Eye, Play } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import ProductHeader from '../components/ProductHeader';
 import { useSession } from '../context/SessionContext';
 import { createQuickDemoSession, DEMO_PATHS } from '../engine/demoMode';
 import '../styles/demo.css';
+import '../styles/demoProduct.css';
 
 export default function DemoQuickStart() {
   const { beginSession } = useSession();
   const navigate = useNavigate();
   const start = () => { beginSession(createQuickDemoSession()); navigate('/workspace'); };
-  return <main className="symposium-consent"><section>
-    <span className="symposium-kicker"><ShieldCheck size={16}/> ANONYMOUS QUICK START</span><h1>Ready to experience a focused return?</h1><p>This demonstration uses the existing two-question reading task with adaptive, encouraging reminders. It lasts no more than three minutes and can be ended at any time.</p>
-    <div className="visibility-notice"><Eye/><div><strong>Temporary browser visibility monitoring</strong><p>After you start, TaskReturn detects when this browser tab becomes hidden and visible again. It does not determine whether you are paying attention. Activity is held only for this temporary demonstration and is cleared by Demo Reset.</p></div></div>
-    <ul><li>No personal information is requested.</li><li>No monitoring begins until you select “Agree and start demo.”</li><li>No activity is added to research participant records.</li></ul>
-    <div className="symposium-consent-actions"><button type="button" onClick={start}><Play/>Agree and start demo</button><Link to={DEMO_PATHS.home}>Return to Demo Mode</Link></div>
-  </section></main>;
+
+  return <main className="tr-demo tr-quick">
+    <ProductHeader context="Demo Mode" back={{ to: DEMO_PATHS.home, label: 'Demo options' }}/>
+    <div className="tr-quick-layout tr-content">
+      <section>
+        <p className="tr-eyebrow">Quick Start</p>
+        <h1>Ready to begin?</h1>
+        <p className="tr-lead">Try a short reading task with adaptive reminders. You can end the session at any time.</p>
+        <div className="tr-consent">
+          <Eye size={22}/><div><h2>Temporary tab visibility monitoring</h2>
+            <p>Once you start, TaskReturn records when this tab becomes hidden and visible. The demo is anonymous. Activity stays in this temporary demo and clears when you reset it.</p>
+          </div>
+        </div>
+        <button className="tr-button tr-primary" type="button" onClick={start}><Play size={16} fill="currentColor"/> Agree and start demo</button>
+      </section>
+      <aside className="tr-session-ticket">
+        <Clock3 size={22}/><strong>03:00</strong><p>Maximum session time</p>
+        <dl><div><dt>Task</dt><dd>Reading</dd></div><div><dt>Questions</dt><dd>2</dd></div><div><dt>Reminders</dt><dd>Adaptive</dd></div><div><dt>Tone</dt><dd>Encouraging</dd></div></dl>
+      </aside>
+    </div>
+  </main>;
 }

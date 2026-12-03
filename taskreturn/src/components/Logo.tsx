@@ -1,3 +1,9 @@
 export default function Logo({ compact = false }: { compact?: boolean }) {
-  return <span className="brand"><svg className="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id={compact ? 'logo-footer' : 'logo-nav'} x1="10" y1="3" x2="37" y2="43" gradientUnits="userSpaceOnUse"><stop stopColor="#62fff0"/><stop offset="1" stopColor="#4f9ee8"/></linearGradient></defs><path d="m5 15 19-10 19 10-19 10L5 15Z" fill={`url(#${compact ? 'logo-footer' : 'logo-nav'})`}/><path d="m6 24 18 10 18-10M6 33l18 10 18-10" stroke={`url(#${compact ? 'logo-footer' : 'logo-nav'})`} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/></svg><span>TaskReturn</span></span>;
+  return <span className={`brand tr-brand ${compact ? 'compact' : ''}`}>
+    <svg className="brand-symbol" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <path d="M5 14 20 6l15 8-15 8L5 14Z" fill="currentColor"/>
+      <path d="m5 21 15 8 15-8M5 28l15 8 15-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+    <span>TaskReturn</span>
+  </span>;
 }

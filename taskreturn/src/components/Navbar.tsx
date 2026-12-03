@@ -3,7 +3,7 @@ import { Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import Logo from './Logo';
 
-const links = [['Home', 'home'], ['About the Study', 'about'], ['How It Works', 'how-it-works'], ['For Researchers', 'researchers']];
+const links = [['How it works', 'how-it-works'], ['The study', 'about'], ['For researchers', 'researchers']];
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { pathname, hash } = useLocation();

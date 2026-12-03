@@ -1,18 +1,20 @@
 import { lazy, Suspense, useMemo, useState, type FormEvent } from 'react';
-import { Activity, ArrowDownToLine, ArrowLeft, ArrowUpRight, Blocks, ChartNoAxesCombined, CircleDot, ClipboardCheck, Clock3, Database, FlaskConical, Layers3, Orbit, PanelLeftClose, PanelLeftOpen, ScanLine, Settings2, Users, X } from 'lucide-react';
+import { Activity, ArrowDownToLine, ArrowLeft, ArrowUpRight, Blocks, ChartNoAxesCombined, CircleDot, ClipboardCheck, Clock3, Database, FlaskConical, Layers3, MessageSquare, Orbit, PanelLeftClose, PanelLeftOpen, ScanLine, Settings2, Users, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { researchRepository, ALLOCATION, TARGET, type Environment, type StudySession } from '../engine/researchRepository';
 import { dictionary, exportTypes, makeExport, mean, median, paired, ratings, recoveries, reminders, summarize } from '../engine/researchAnalysis';
 import { CONDITION_MAP, COUNTERBALANCE_ORDERS, type CounterbalanceOrder } from '../types/session';
 import { formatDuration as duration } from '../utils/resultsMetrics';
 import { PilotLab, ProtocolReadiness, TaskMaterialLab } from '../components/research/ResearchProtocolLab';
+import Logo from '../components/Logo';
 import '../styles/researcher.css';
 
 const Constellation = lazy(() => import('../components/ResearchConstellation'));
 const Replay = lazy(() => import('../components/RecoveryJourney'));
 const navigation = [
   ['Overview', Orbit], ['Participants', Users], ['Comparative Analytics', ChartNoAxesCombined],
-  ['Intervention Analysis', Activity], ['Session Explorer', ScanLine], ['Task Material Lab', FlaskConical], ['Pilot Review', ClipboardCheck], ['Data Exports', Database], ['Study Configuration', Settings2],
+  ['Intervention Analysis', Activity], ['Feedback Analysis', MessageSquare], ['Session Explorer', ScanLine],
+  ['Task Material Lab', FlaskConical], ['Pilot Review', ClipboardCheck], ['Data Exports', Database], ['Study Configuration', Settings2],
 ] as const;
 type View = (typeof navigation)[number][0];
 const environments: Record<Environment, string> = { synthetic: 'Synthetic showcase', demo: 'Anonymous demo', pilot: 'Isolated pilot', research: 'Research prototype' };
@@ -74,7 +76,11 @@ function Analytics({ sessions }: { sessions: StudySession[] }) {
             {pairs.map(pair => <tr key={pair.code}><th>{pair.code}</th><td>{duration(pair.fixed)}</td><td>{duration(pair.adaptive)}</td><td>{pair.difference.toFixed(1)}s</td></tr>)}</tbody></table>}</article>;
       })}</div>
     </section>
-    <section className="rc-panel"><header><h2>Participant feedback</h2><p>Ratings use a five-point scale. Blank or inapplicable responses are excluded from averages.</p></header>
+  </div>;
+}
+
+function FeedbackAnalysis({ sessions }: { sessions: StudySession[] }) {
+  return <section className="rc-panel"><header><h2>Participant feedback</h2><p>The averages use available ratings on a five-point scale. Missing and inapplicable responses are counted separately.</p></header>
       <div className="rc-split">{(['helpfulness','annoyance'] as const).map(field => {
         const summary = ratings(sessions, field);
         return <article key={field}><h3 className="rc-capitalize">{field}</h3><p>{summary.valid} valid · {summary.unavailable} not applicable · {summary.missing} missing · {summary.mean?.toFixed(2) ?? 'Unavailable'} mean</p>
@@ -82,8 +88,7 @@ function Analytics({ sessions }: { sessions: StudySession[] }) {
       })}</div>
       <details><summary>Coded optional comments</summary>{sessions.filter(item => item.feedback && (item.feedback.leavingReason || item.feedback.reminderComments || item.feedback.suggestions)).map(item =>
         <p key={item.id}><strong>{item.code ?? 'Anonymous'} · {item.id}</strong> {item.feedback!.leavingReason} {item.feedback!.reminderComments} {item.feedback!.suggestions}</p>)}</details>
-    </section>
-  </div>;
+  </section>;
 }
 
 export default function ResearcherDashboard() {
@@ -132,7 +137,7 @@ export default function ResearcherDashboard() {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  const isAnalysis = view === 'Comparative Analytics' || view === 'Intervention Analysis';
+  const isAnalysis = view === 'Comparative Analytics' || view === 'Intervention Analysis' || view === 'Feedback Analysis';
   const metrics = [
     { label: 'Enrolled participants', value: environment === 'demo' ? '—' : data.participants.length, note: environment === 'demo' ? 'Anonymous sessions' : `${TARGET} planned volunteers`, icon: Users },
     { label: 'Study completion', value: expected ? percent(totals.completed / expected) : '—', note: `${totals.completed} completed · ${expected || '—'} assigned`, icon: Layers3 },
@@ -141,17 +146,17 @@ export default function ResearcherDashboard() {
   ];
   return <main className={`rc ${collapsed ? 'rc-collapsed' : ''}`}>
     <aside className="rc-rail">
-      <Link className="rc-brand" to="/"><span><Layers3 size={21}/></span><strong>TaskReturn<small>RESEARCH WORKSPACE</small></strong></Link>
+      <Link className="rc-brand rc-brand-product" to="/" aria-label="TaskReturn home"><Logo compact/></Link>
       <button type="button" className="rc-collapse" aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} onClick={() => setCollapsed(value => !value)}>{collapsed ? <PanelLeftOpen size={17}/> : <PanelLeftClose size={17}/>}</button>
       <nav aria-label="Researcher sections">{navigation.map(([label, Icon]) => <button key={label} type="button" title={label} aria-label={label} aria-current={view === label ? 'page' : undefined} onClick={() => navigate(label)}><Icon size={18}/><span>{label}</span></button>)}</nav>
       <div className="rc-rail-footer"><Link to="/research/setup"><FlaskConical size={16}/><span>Participant setup</span><ArrowUpRight size={13}/></Link><p><i />In-memory prototype</p></div>
     </aside>
     <div className="rc-main">
-      <header className="rc-toolbar"><span><span className="rc-online"/> RESEARCH PROTOTYPE</span><label>Data environment<select value={environment} onChange={e => { setEnvironment(e.target.value as Environment); setFocused(undefined); setSelection(undefined); clearFilters(); setNotice(''); }} aria-label="Data environment">
+      <header className="rc-toolbar"><span>TaskReturn research workspace</span><label>Data environment<select value={environment} onChange={e => { setEnvironment(e.target.value as Environment); setFocused(undefined); setSelection(undefined); clearFilters(); setNotice(''); }} aria-label="Data environment">
         {Object.entries(environments).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label></header>
-      <div className={`rc-banner ${environment}`}><span>{environment === 'synthetic' ? 'SYNTHETIC SHOWCASE DATA — NOT RESEARCH FINDINGS' : environment === 'demo' ? 'GENUINE ANONYMOUS DEMO SESSIONS' : environment === 'pilot' ? 'ISOLATED PILOT MATERIAL REVIEW · NOT RESEARCH RECORDS' : 'RESEARCH PROTOTYPE RECORDS · FICTITIOUS CODES ONLY'}</span><small>Open frontend · no production authentication</small></div>
+      <div className={`rc-banner ${environment}`}><span>{environment === 'synthetic' ? 'Synthetic showcase data. Not research findings.' : environment === 'demo' ? 'Anonymous demo sessions' : environment === 'pilot' ? 'Isolated pilot material review' : 'Research prototype records. Fictitious codes only.'}</span><small>Records are held in memory</small></div>
       <div className="rc-body">
-        <header className="rc-heading"><div><p><span/> TASKRETURN STUDY</p><h1>{view === 'Overview' ? 'Research Command Center' : view}</h1></div>{view === 'Overview' && <button type="button" className="rc-primary" onClick={() => navigate('Session Explorer')}>Explore sessions <ArrowUpRight size={16}/></button>}</header>
+        <header className="rc-heading"><div><p className="tr-eyebrow">{view === 'Overview' ? 'Study overview' : 'Research Dashboard'}</p><h1>{view === 'Overview' ? 'Research Dashboard' : view}</h1></div>{view === 'Overview' && <button type="button" className="rc-primary" onClick={() => navigate('Session Explorer')}>Explore sessions</button>}</header>
         {view === 'Overview' && <>
           <div className="rc-kpis">{metrics.map(({ label, value, note, icon: Icon }) => <article key={label}><div><span>{label}</span><Icon size={17}/></div><strong>{value}</strong><small>{note}</small></article>)}</div>
           <div className="rc-overview">
@@ -214,6 +219,7 @@ export default function ResearcherDashboard() {
           <button type="button" onClick={clearFilters}><X size={15}/> Clear filters</button>
         </section>}
         {view === 'Comparative Analytics' && <Analytics sessions={filtered}/>}
+        {view === 'Feedback Analysis' && <FeedbackAnalysis sessions={filtered}/>}
         {view === 'Intervention Analysis' && <section className="rc-panel"><header><h2>Observed intervention outcomes</h2><p>Interventions are selected in different circumstances. Observed recovery times cannot establish which intervention is more effective.</p></header>
           <div className="rc-interventions">{interventionTypes.map(([type, label, Icon]) => {
             const records = filtered.flatMap(reminders).filter(item => item.type === type);
@@ -225,7 +231,7 @@ export default function ResearcherDashboard() {
             <header><h2>{current.id}</h2><p>{current.code ?? 'Anonymous demo'} · Session {current.number} · {current.condition ?? current.method} · {current.form}</p></header>
             <Status value={current.status}/>
             {current.result && <><p>{date(current.result.endedAt)} · {duration(current.result.durationSeconds)} task duration · {summarize([current]).interruptions} qualifying interruptions · {duration(summarize([current]).awaySeconds)} qualifying time away</p>
-              <p>Completion: {current.result.submittedQuestions}/8 ({Math.round(current.result.submittedQuestions / 8 * 100)}%) · Answer accuracy: {current.result.submittedQuestions ? `${current.result.correctAnswers}/${current.result.submittedQuestions} (${Math.round(current.result.correctAnswers / current.result.submittedQuestions * 100)}%)` : 'Unavailable'} · Overall correct: {current.result.correctAnswers}/8 ({Math.round(current.result.correctAnswers / 8 * 100)}%)</p>
+              <p>Completion: {current.result.submittedQuestions}/{current.result.totalQuestions} ({Math.round(current.result.submittedQuestions / current.result.totalQuestions * 100)}%) · Answer accuracy: {current.result.submittedQuestions ? `${current.result.correctAnswers}/${current.result.submittedQuestions} (${Math.round(current.result.correctAnswers / current.result.submittedQuestions * 100)}%)` : 'Unavailable'} · Overall correct: {current.result.correctAnswers}/{current.result.totalQuestions} ({Math.round(current.result.correctAnswers / current.result.totalQuestions * 100)}%)</p>
               <p>Recoveries from visible return to first valid task action: {recoveries(current).map(value => duration(value)).join(', ') || 'Unavailable'}</p>
               <p>Helpfulness: {current.feedback?.helpfulness ?? 'Unavailable'} · Annoyance: {current.feedback?.annoyance ?? 'Unavailable'}</p>
               <p>{[current.feedback?.leavingReason, current.feedback?.reminderComments, current.feedback?.suggestions].filter(Boolean).join(' · ')}</p>

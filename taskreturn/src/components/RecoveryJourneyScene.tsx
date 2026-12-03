@@ -51,7 +51,7 @@ function createMaterials(color: string) {
   return {
     steel: new T.MeshPhysicalMaterial({ color: '#172a4c', metalness: .83, roughness: .24, clearcoat: .8 }),
     glass: new T.MeshPhysicalMaterial({ color: new T.Color(color).multiplyScalar(.26), metalness: .33, roughness: .12, transparent: true, opacity: .57, depthWrite: false, clearcoat: 1, iridescence: .5, emissive: color, emissiveIntensity: .10 }),
-    light: new T.MeshPhysicalMaterial({ color: new T.Color(color).multiplyScalar(.2), metalness: .62, roughness: .25, emissive: color, emissiveIntensity: .77 }),
+    light: new T.MeshPhysicalMaterial({ color: new T.Color(color).multiplyScalar(.2), metalness: .62, roughness: .25, emissive: color, emissiveIntensity: .84 }),
     halo: new T.ShaderMaterial({
       transparent: true, depthWrite: false, blending: T.AdditiveBlending,
       uniforms: { tint: { value: new T.Color(color) } },
@@ -157,7 +157,7 @@ function Exhibit({ events, cursor, selected, reset, reduced }: {
     const generator = new T.PMREMGenerator(gl);
     const reflection = generator.fromScene(room, .09);
     scene.environment = reflection.texture;
-    scene.environmentIntensity = .85;
+    scene.environmentIntensity = .9;
     room.dispose();
     generator.dispose();
     const orbit = new OrbitControls(camera, gl.domElement);
@@ -229,7 +229,7 @@ function Exhibit({ events, cursor, selected, reset, reduced }: {
   }, []);
   return <>
     <hemisphereLight args={['#aadaff', '#21243b', .62]} />
-    <directionalLight position={[-5, 8, 4]} color="#8aefff" intensity={2.1} />
+    <directionalLight position={[-5, 8, 4]} color="#8aefff" intensity={2.25} />
     <directionalLight position={[6, 4, 1]} color="#588dff" intensity={1.1} />
     <directionalLight position={[0, 3, -6]} color="#b583ff" intensity={1.95} />
     <gridHelper args={[38, 76, '#1b3154', '#111c33']} position-y={-.48} />

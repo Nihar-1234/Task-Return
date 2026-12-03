@@ -34,7 +34,7 @@ function Cosmos({ participants, onParticipant, onSession, reduced, onLost }: Pro
       gem: new T.OctahedronGeometry(1),
       ring: new T.TorusGeometry(1, .013, 8, 92),
       shell: new T.IcosahedronGeometry(1, 1),
-      palette: colors.map(color => new T.MeshPhysicalMaterial({ color, emissive: color, emissiveIntensity: .36, metalness: .68, roughness: .25, clearcoat: 1 })),
+      palette: colors.map(color => new T.MeshPhysicalMaterial({ color, emissive: color, emissiveIntensity: .44, metalness: .68, roughness: .25, clearcoat: 1 })),
       pending: new T.MeshPhysicalMaterial({ color: '#4d587d', emissive: '#25395d', emissiveIntensity: .4, wireframe: true }),
       glass: new T.MeshPhysicalMaterial({ color: '#467ead', metalness: .65, roughness: .12, transparent: true, opacity: .40, depthWrite: false, clearcoat: 1, iridescence: .64 }),
     };
@@ -93,8 +93,8 @@ function Cosmos({ participants, onParticipant, onSession, reduced, onLost }: Pro
   });
   return <>
     <ambientLight intensity={.7} />
-    <directionalLight position={[3, 5, 5]} intensity={2.7} color="#b3ecff" />
-    <directionalLight position={[-5, 3, -5]} intensity={2.6} color="#967bff" />
+    <directionalLight position={[3, 5, 5]} intensity={2.9} color="#b3ecff" />
+    <directionalLight position={[-5, 3, -5]} intensity={2.75} color="#967bff" />
     <points>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[stars, 3]} /></bufferGeometry>
       <pointsMaterial color="#97baff" size={.042} transparent opacity={.43} depthWrite={false} />

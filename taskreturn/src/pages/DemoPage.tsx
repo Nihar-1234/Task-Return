@@ -1,31 +1,44 @@
 import { lazy, Suspense } from 'react';
-import { BarChart3, Play, RefreshCw, Settings2, Sparkles } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { ArrowUpRight, FlaskConical, Play, RefreshCw, Settings2, Orbit } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useSession } from '../context/SessionContext';
 import { DEMO_PATHS } from '../engine/demoMode';
+import ProductHeader from '../components/ProductHeader';
 import '../styles/demo.css';
+import '../styles/demoProduct.css';
 
-const RecoveryCore = lazy(() => import('../components/workspace/RecoveryCore'));
+const RecoveryCore = lazy(() => import('../components/workspace/DemoRecoveryCore'));
+const options = [
+  { title: 'Customize session', detail: 'Choose a reading or logic task, reminder tone, and goal.', path: DEMO_PATHS.customize, icon: Settings2 },
+  { title: 'Explore interventions', detail: 'See all four reminders and the rules behind each one.', path: DEMO_PATHS.gallery, icon: Orbit },
+  { title: 'Research Dashboard', detail: 'Explore study tools using synthetic data.', path: DEMO_PATHS.researcher, icon: FlaskConical },
+];
 
 export default function DemoPage() {
   const { resetDemo } = useSession();
-  const navigate = useNavigate();
-  const reset = () => { resetDemo(); navigate(DEMO_PATHS.home); };
-  return <main className="symposium-page demo-hub">
-    <div className="symposium-ambient" aria-hidden="true"><i/><i/><i/></div>
-    <header className="symposium-header"><Link to="/" className="symposium-brand"><span>◈</span><strong>TaskReturn</strong></Link><div><i/>DEMO MODE · ANONYMOUS SESSION</div></header>
-    <section className="symposium-hero">
-      <div className="symposium-copy"><span className="symposium-kicker"><Sparkles size={16}/> INTERACTIVE DEMONSTRATION</span><h1>Choose how you want to experience TaskReturn.</h1><p>Begin immediately, customize a short session, explore the adaptive interventions, or inspect the synthetic research platform.</p>
-        <div className="symposium-actions">
-          <Link className="symposium-action primary" to={DEMO_PATHS.quick}><Play/><span><b>Quick Start</b><small>Anonymous · one click · three minutes</small></span></Link>
-          <Link className="symposium-action" to={DEMO_PATHS.customize}><Settings2/><span><b>Customize Session</b><small>Choose task type, tone, and demo goal</small></span></Link>
-          <Link className="symposium-action" to={DEMO_PATHS.gallery}><Sparkles/><span><b>Explore Interventions</b><small>Four procedural 3D transformations</small></span></Link>
-          <Link className="symposium-action" to={DEMO_PATHS.researcher}><BarChart3/><span><b>Researcher Command Center</b><small>Synthetic showcase data only</small></span></Link>
+  return <main className="tr-demo">
+    <ProductHeader context="Demo Mode"/>
+    <div className="tr-demo-layout tr-content">
+      <section className="tr-demo-copy">
+        <p className="tr-eyebrow">Anonymous demonstration</p>
+        <h1>Try a return.</h1>
+        <p className="tr-lead">Read a short passage, step away, and see which reminder appears when you come back.</p>
+        <div className="tr-demo-primary">
+          <Link to={DEMO_PATHS.quick} className="tr-button tr-primary"><Play size={16} fill="currentColor"/> Quick Start</Link>
+          <span>3 minutes · 2 questions</span>
         </div>
-        <button className="demo-reset-link" type="button" onClick={reset}><RefreshCw/>Reset visitor demo</button>
-      </div>
-      <div className="symposium-core" aria-label="TaskReturn Recovery Core preview"><div className="symposium-core-ring"/><Suspense fallback={<div className="symposium-core-fallback"/>}><RecoveryCore state="idle"/></Suspense><div className="symposium-core-caption"><span>TR–DEMO</span><i/><span>LIVE PROCEDURAL CORE</span></div></div>
-    </section>
-    <section className="symposium-trust"><article><strong>Anonymous by design</strong><p>No name, email, participant code, backend, or research record.</p></article><article><strong>Genuine visibility events</strong><p>The live demo responds only when you actually leave and return.</p></article><article><strong>Offline-ready presentation</strong><p>Every required visual and dependency is bundled locally.</p></article></section>
+        <nav className="tr-demo-options" aria-label="More demo options">
+          {options.map(({ title, detail, path, icon: Icon }) => <Link to={path} key={path}>
+            <Icon size={22} strokeWidth={1.5}/><span><strong>{title}</strong><small>{detail}</small></span><ArrowUpRight size={16} aria-hidden="true"/>
+          </Link>)}
+        </nav>
+        <button className="demo-reset-link" type="button" onClick={resetDemo}><RefreshCw/> Reset visitor demo</button>
+      </section>
+      <figure className="tr-core-stage">
+        <span className="tr-eyebrow">Recovery Core</span>
+        <Suspense fallback={<p className="tr-scene-loading">Preparing the Recovery Core</p>}><RecoveryCore state="idle"/></Suspense>
+        <figcaption>Preview · The core changes with each reminder.</figcaption>
+      </figure>
+    </div>
   </main>;
 }

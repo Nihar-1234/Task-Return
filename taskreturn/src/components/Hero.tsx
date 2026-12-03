@@ -1,7 +1,19 @@
-import { FlaskConical, Play, Users } from 'lucide-react';
+import { ArrowDown, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import HolographicVisualization from './HolographicVisualization';
+
 export default function Hero() {
-  return <section className="hero" id="home" aria-labelledby="hero-title"><motion.div className="hero-copy" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{duration:.9,ease:[.2,.7,.2,1]}}><div className="research-pill"><FlaskConical size={18} strokeWidth={1.6}/><span>Research Platform</span></div><h1 id="hero-title" className="kinetic-wordmark" aria-label="TaskReturn"><span className="wordmark-task" aria-hidden="true">Task</span><span className="wordmark-return" aria-hidden="true">Return</span><i className="wordmark-flare" aria-hidden="true"/><i className="wordmark-streak streak-one" aria-hidden="true"/><i className="wordmark-streak streak-two" aria-hidden="true"/></h1><h2><span>Helping Students Recover</span><br className="desktop-break"/> from Distractions</h2><p>A research platform that studies how different reminder strategies help students return to their work and stay focused after distractions.</p><div className="hero-actions"><Link className="button button-primary" to="/demo"><Play size={23} strokeWidth={1.7}/><span>Start Demo</span></Link><Link className="button button-secondary" to="/research/setup"><Users size={25} strokeWidth={1.6}/><span>Research Mode</span></Link></div><div className="hero-note"><span className="note-line"/>A little reminder. A meaningful return.</div></motion.div><motion.div className="hero-scene" initial={{opacity:0}} animate={{opacity:1}} transition={{duration:1.1}}><HolographicVisualization /></motion.div></section>;
+  return <section className="product-hero product-width" id="home" aria-labelledby="hero-title">
+    <div className="product-hero-copy">
+      <p className="product-label"><span className="status-light"/> Human-computer interaction research</p>
+      <h1 id="hero-title">Task<em>Return</em><br className="hero-break"/><span className="hero-subline">Find your way back.</span></h1>
+      <p className="product-intro">What helps students resume their work after a distraction? TaskReturn lets you try the reminders and see how a return is measured.</p>
+      <div className="product-actions">
+        <Link className="tr-button tr-primary" to="/demo"><Play size={16} fill="currentColor"/><span>Start Demo</span></Link>
+        <Link className="tr-button tr-secondary" to="/research/setup"><span>Research Mode</span></Link>
+      </div>
+    </div>
+    <HolographicVisualization/>
+    <a className="product-scroll" href="#how-it-works"><ArrowDown size={15}/> How it works</a>
+  </section>;
 }

@@ -1,30 +1,37 @@
-# TaskReturn
+# TaskReturn 2.0
 
-A frontend-only HCI research landing page built with React, TypeScript, Vite, Tailwind CSS, Framer Motion, Lucide, React Router, and Three.js.
+TaskReturn is a frontend prototype for studying how people resume reading and logic tasks after leaving a browser tab. Demo Mode includes a short task, four adaptive reminders, a presenter simulator, and an interactive recovery replay. Research Mode provides prototype assignment, scheduling, task materials, and standardized feedback. Live research collection is disabled.
 
-## Run
+## Local development
 
 ```sh
 npm install
 npm run dev
 ```
 
-## Production
+## Local production preview
 
 ```sh
 npm run build
 npm run preview
 ```
 
-The hero is live geometry: a machined laptop with individual keyboard keys, physical materials, lighting, cables, a particle globe, and rotating rings. The glass panels, charts, reminder card, navigation, and buttons are HTML/CSS/SVG. No bitmap images, external assets, accounts, tracking, or backend services are used.
+Open Demo Mode from the homepage. Quick Start takes three minutes and requires explicit consent before tab visibility is measured. The Research Dashboard opens from the homepage’s researcher section. Its built-in dataset is synthetic.
 
-The Continue button previews a reminder response and can be replayed. Navigation anchors connect to the study and measurement sections. Future routes (`/demo`, `/research/setup`, `/workspace`, `/results`, `/researcher/dashboard`) deliberately show clearly identified next-phase screens. No study data or proven outcomes are implied.
+## Vercel deployment
 
-Motion respects `prefers-reduced-motion`. The 3D scene is lazy loaded, caps rendering resolution and frame rate, pauses when hidden, and disposes its GPU resources on unmount. A CSS device is available when WebGL is unsupported. Privacy uses a native modal dialog with keyboard dismissal and focus management.
+The application root is `taskreturn`. Use the Vite framework preset, `npm ci` as the install command, `npm run build` as the build command, and `dist` as the output directory. No environment variables are required. The included `vercel.json` rewrites application routes to the SPA entry while leaving assets untouched.
 
+For an offline symposium backup, run `npm run build` and keep the resulting `dist` directory with the source tree. `npm run preview` serves the production bundle locally. Research Mode is a prototype: live participant collection is disabled, datasets are synthetic or in-memory, and no external analytics or backend is configured.
 
-## Cinematic visual layer
+The production build bundles its fonts, geometry, textures, and scripts for local use without a CDN. The laptop and Demo Recovery Core use procedural Three.js geometry, shared studio lighting, reduced-motion handling, and a WebGL fallback.
 
-The expanded hero adds a glass shield with streamed particles, an anatomically inspired neural point network with traveling synapses and cortical ridges, spatial waveform graphs, and helical light ribbons. An HDR bloom and tone-mapping pipeline gives the illuminated geometry a photographic light response. Rendering uses up to 2× device pixel density on desktop and a lower mobile budget; desktop animation targets 60 frames per second while mobile is capped at 30. Actual frame rate depends on the device.
+## Checks
 
-`createVfx.ts` owns the procedural visual objects. `LiveWaveform.tsx` continuously changes the SVG chart geometry without React renders. Hidden scenes stop rendering; reduced-motion preferences produce a static composition. The visible motion control pauses the scene, graphs, and decorative CSS animations. Continue triggers a short particle light response.
+```sh
+npm run test:interventions
+npm run test:results
+npm run test:research
+npm run test:demo
+npm run build
+```

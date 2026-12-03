@@ -4,8 +4,9 @@ import { Link } from 'react-router-dom';
 import { useSession } from '../context/SessionContext';
 import type { ParticipantFeedback } from '../types/results';
 import { useState } from 'react';
-import { FEEDBACK_SECONDS, TASK_SECONDS } from '../engine/researchRepository';
+import { FEEDBACK_SECONDS, TASK_SECONDS, researchRepository } from '../engine/researchRepository';
 import { calculateResultsMetrics, feedbackEligible, formatDuration } from '../utils/resultsMetrics';
+import ProductHeader from '../components/ProductHeader';
 import '../styles/results.css';
 import '../styles/recoveryJourney.css';
 
@@ -50,27 +51,31 @@ export default function ResultsPage() {
   const metrics = calculateResultsMetrics(result);
   const completion = Math.round(metrics.completionRate * 100);
   const accuracy = metrics.accuracy === null ? null : Math.round(metrics.accuracy * 100);
+  const deliveredCount = result.interventionRecords.filter(record => !record.simulated).length;
+  const recoveryCount = result.interventionRecords.filter(record => !record.simulated && record.recoverySeconds !== undefined).length;
+  const durationOrUnavailable = (seconds: number | null) => seconds === null ? 'Unavailable' : formatDuration(seconds);
   const metricCards = [
-    { label: 'Qualifying distractions', value: metrics.qualifyingCount, note: 'Individual absences of 5s or more', Icon: Focus },
-    { label: 'Total time away', value: formatDuration(metrics.totalAway), note: `${formatDuration(metrics.qualifyingAway)} from qualifying absences`, Icon: Clock3 },
-    { label: 'Mean recovery', value: metrics.meanRecovery === null ? '—' : formatDuration(metrics.meanRecovery), note: 'Visible return to first valid task action', Icon: Activity },
+    { label: 'Mean recovery', value: durationOrUnavailable(metrics.meanRecovery), note: `Median: ${durationOrUnavailable(metrics.medianRecovery)}`, Icon: Activity, key: true },
+    { label: 'Qualifying interruptions', value: metrics.qualifyingCount, note: 'Individual absences of at least 5 seconds', Icon: Focus },
+    { label: 'Qualifying time away', value: formatDuration(metrics.qualifyingAway), note: `${formatDuration(metrics.totalAway)} away in total`, Icon: Clock3 },
     { label: 'Task completion', value: `${completion}%`, note: `${result.submittedQuestions} of ${result.totalQuestions} answers submitted`, Icon: Gauge },
   ];
 
   return <main className={`results-page journey-page ${research ? 'research-results' : ''}`}>
-    <header className="results-header"><Link to="/" className="results-brand"><span>⌁</span><strong>TaskReturn</strong></Link><span className="complete-badge">{early ? 'SESSION ENDED EARLY' : 'SESSION COMPLETE'}</span></header>
+    <ProductHeader context={research ? 'Research Mode' : 'Demo Mode'} back={research ? undefined : { to: '/demo', label: 'Demo options' }}/>
     <section className="completion-hero">
-      {!research && <div className="completion-orbit" aria-hidden="true"><span>✓</span></div>}
-      <h1>{research ? early ? 'Session ended early' : 'Session complete' : <>Every return is <em>progress.</em></>}</h1>
-      <p>{research ? 'Thank you for taking part. You can leave feedback about your session below.' : 'Your session, reconstructed from recorded activity.'}</p>
+      <p className="tr-eyebrow">{early ? 'Session ended early' : 'Session complete'}</p>
+      <h1>{research ? 'Session feedback' : 'Your session results'}</h1>
+      <p>{research ? 'Use the questions below to share feedback about your session.' : `${formatDuration(result.durationSeconds, 0)} session · Recorded browser visibility and task actions`}</p>
     </section>
     <div className="journey-content">
       {!research && <>
         <section className="journey-metrics" aria-label="Session metrics">
-          {metricCards.map(({ label, value, note, Icon }) => <article key={label} className="journey-metric">
+          {metricCards.map(({ label, value, note, Icon, key }) => <article key={label} className={`journey-metric ${key ? 'is-key' : ''}`}>
             <Icon size={17} aria-hidden="true" /><h2>{label}</h2><strong>{value}</strong><p>{note}</p>
           </article>)}
         </section>
+        <p className="tr-metric-note">{recoveryCount} measured {recoveryCount === 1 ? 'recovery' : 'recoveries'} · {deliveredCount - recoveryCount} without a recorded task action. Recovery is timed from visible return to the first valid task action.</p>
         <Suspense fallback={<div className="journey-loading">Loading Recovery Journey…</div>}>
           <RecoveryJourney result={result} />
         </Suspense>
@@ -97,7 +102,8 @@ export default function ResultsPage() {
               </div>
               <dl><div><dt>Submitted</dt><dd>{result.submittedQuestions} / {result.totalQuestions}</dd></div>
                 <div><dt>Correct</dt><dd>{result.correctAnswers} / {result.submittedQuestions}</dd></div>
-                <div><dt>Accuracy</dt><dd>{accuracy === null ? '—' : `${accuracy}%`}</dd></div>
+                <div><dt>Answer accuracy</dt><dd>{accuracy === null ? 'Unavailable' : `${accuracy}%`}</dd></div>
+                <div><dt>Correct out of all questions</dt><dd>{result.totalQuestions ? `${Math.round(result.correctAnswers / result.totalQuestions * 100)}%` : 'Unavailable'}</dd></div>
                 <div><dt>Personal goal</dt><dd>{result.goalReached ? 'Reached' : 'Not reached'}</dd></div>
               </dl>
             </div>
@@ -105,7 +111,10 @@ export default function ResultsPage() {
         </div>
       </>}
       {research && !feedback && <p>{feedbackTime ? `Feedback time remaining: ${formatDuration(feedbackTime, 0)}` : 'The feedback window has ended.'}</p>}
-      {(!research || (feedbackTime > 0 && !feedback)) && <Feedback delivered={delivered} onSave={saveFeedback}/>}
+      {(!research || (feedbackTime > 0 && !feedback)) && <Feedback delivered={delivered} onSave={value => {
+        researchRepository.feedback(result.session.sessionId, result.session.mode, value);
+        saveFeedback(value);
+      }}/>}
       {feedback && <p className="saved-note" role="status"><Check size={13} /> Feedback saved for this temporary session.</p>}
     </div>
     <footer className="results-footer">{!research && <Link className="results-button" to="/demo"><RotateCcw size={15}/> Start New Demo</Link>}<Link to="/" className="quiet-link">Return to Home <ChevronRight size={14}/></Link></footer>

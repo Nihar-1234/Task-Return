@@ -1,0 +1,13 @@
+Laptop 15.6 inch, open. Innerscene original model. CC0-1.0.
+https://www.innerscene.com/tools/library/3d-parts/laptop-15-6-inch-open-c70532c1
+Downloaded 2026-12-03. Material assignments customized for TaskReturn.
+
+Studio Small 03. Greg Zaal / Poly Haven. CC0-1.0.
+https://polyhaven.com/a/studio_small_03
+https://polyhaven.com/license
+Locally bundled 1K HDR environment. Downloaded 2026-12-03.
+
+Anatomical Human Brain. Mint Modeler. CC0-1.0.
+https://mint.gg/free-3d-models/anatomical-human-brain
+https://creativecommons.org/publicdomain/zero/1.0/
+Locally bundled GLB with embedded color, metallic-roughness, and normal textures. Downloaded 2026-12-03.

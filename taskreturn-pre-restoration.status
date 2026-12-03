@@ -1,0 +1,55 @@
+ M README.md
+ M index.html
+ M package-lock.json
+ M package.json
+ M scripts/test-intervention-engine.mts
+ M src/App.tsx
+ D src/components/AboutStudy.tsx
+ M src/components/DemoPresenterController.tsx
+ D src/components/FeatureCard.tsx
+ M src/components/Footer.tsx
+ M src/components/Hero.tsx
+ M src/components/HolographicVisualization.tsx
+ D src/components/HowItWorks.tsx
+ M src/components/LaptopScene.tsx
+ D src/components/LiveWaveform.tsx
+ M src/components/Logo.tsx
+ M src/components/Navbar.tsx
+ M src/components/RecoveryJourney.tsx
+ M src/components/RecoveryJourneyScene.tsx
+ M src/components/ResearchConstellation.tsx
+ D src/components/createVfx.ts
+ M src/components/research/ResearchProtocolLab.tsx
+ M src/components/session/ConsentPanel.tsx
+ M src/components/session/ReminderPreview.tsx
+ M src/components/session/SessionOverview.tsx
+ D src/components/session/SetupNav.tsx
+ M src/context/SessionContext.tsx
+ M src/main.tsx
+ M src/pages/DemoPage.tsx
+ M src/pages/DemoQuickStart.tsx
+ M src/pages/InterventionGallery.tsx
+ M src/pages/LandingPage.tsx
+ M src/pages/ResearcherDashboard.tsx
+ M src/pages/ResultsPage.tsx
+ M src/pages/SessionSetupPage.tsx
+ M src/pages/WorkspacePlaceholder.tsx
+ M src/styles/demo.css
+ M src/styles/index.css
+ D src/styles/vfx.css
+ M vite.config.ts
+?? ../image.png
+?? ../taskreturn-pre-restoration.patch
+?? ../taskreturn-pre-restoration.status
+?? public/assets/
+?? public/fonts/
+?? src/components/ProductHeader.tsx
+?? src/components/opticalEffects.ts
+?? src/components/studioEnvironment.ts
+?? src/components/studioRenderer.ts
+?? src/components/workspace/DemoRecoveryCore.tsx
+?? src/engine/interventionSimulation.ts
+?? src/styles/demoProduct.css
+?? src/styles/product.css
+?? src/styles/system.css
+?? src/utils/interventionName.ts

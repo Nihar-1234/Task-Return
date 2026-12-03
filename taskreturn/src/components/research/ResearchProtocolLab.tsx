@@ -16,7 +16,12 @@ export function TaskMaterialLab({ onChange }: { onChange: () => void }) {
     </section>
     <div className="rc-material-compare">{selected.map((material, panel) => {
       const errors = validateResearchTaskMaterial(material);
+      const categories = Object.entries(material.questions.reduce<Record<string, number>>((counts, question) => {
+        counts[question.category] = (counts[question.category] ?? 0) + 1;
+        return counts;
+      }, {}));
       return <section className="rc-panel rc-material" key={`${material.id}-${panel}`}><header><div><span className="rc-kicker">{material.id} · v{material.version}</span><h2>{material.title}</h2><p>{material.taskType} · 8 questions · {errors.length ? `${errors.length} validation issue(s)` : 'structure validated'}</p></div><CheckCircle2 className={errors.length ? 'is-muted' : 'is-valid'} size={25}/></header>
+        <dl className="tr-form-categories" aria-label="Question categories">{categories.map(([category, count]) => <div key={category}><dt>{category}</dt><dd>{count}</dd></div>)}</dl>
         <label className="rc-field">Review status<select value={protocol.materialStatuses[material.id]} onChange={event => { researchRepository.setMaterialStatus(material.id, event.target.value as MaterialStatus); onChange(); }}>{materialStatuses.map(status => <option key={status}>{status}</option>)}</select></label>
         {material.passages?.map(passage => <details key={passage.id}><summary>{passage.title} · {passage.paragraphs.join(' ').trim().split(/\s+/).length} words</summary><p>{passage.paragraphs.join(' ')}</p></details>)}
         <div className="rc-question-audit">{material.questions.map((question, index) => <details key={question.id}><summary><span>{String(index + 1).padStart(2, '0')}</span>{question.category} · {question.prompt}</summary><ol type="A">{question.choices.map((choice, choiceIndex) => <li className={choiceIndex === question.correctIndex ? 'is-key' : ''} key={choice}>{choice}{choiceIndex === question.correctIndex && <strong> Answer key</strong>}</li>)}</ol><p><b>Rationale:</b> {question.explanation}</p>{question.validation && <code>{JSON.stringify(question.validation)}</code>}</details>)}</div>
